@@ -1,6 +1,6 @@
-# STM32F446RE Bare-Metal UART Controlled LED
+# STM32F446RE Bare Metal UART Controlled LED
 
-A bare-metal C program for the STM32F446RE that configures USART1 and GPIO Port A using direct register manipulation. 
+A bare metal C program for the STM32F446RE that configures USART1 and GPIO Port A using direct register manipulation. 
 Using the simple task of controlling the onboard user LED (LD2) to demonstrate functional data transmission and reception.
 
 ## Hardware Configuration
