@@ -52,18 +52,22 @@ A basic 3-wire connection between the two development boards is used:
 
 ## Clock & Baud Rate Calculations
 
-Both boards communicate at **9600 Baud**. Because we aren't using helper libraries to set up clock dividers automatically, these had to be calculated manually from the raw clock frequencies:
+Both boards communicate at **9600 Baud**. Without HAL or helper libraries to set up clock dividers automatically, these register values were calculated directly from the hardware clock sources:
 
 ### STM32 Nucleo-F446RE (16 MHz Internal HSI)
 Running on the default 16 MHz HSI clock with no PLL or prescalers enabled:
-$$\text{USART\_BRR} = \frac{16,000,000}{9600} = 1666.66 \approx 1667 \text{ (0x0683)}$$
 
-The SysTick timer is configured for a 1 ms tick to drive a simple software `millis()` counter used for button-hold timing:
-$$\text{SYSTICK\_LOAD} = 16,000 - 1 = 15,999$$
+* **USART1_BRR Value:**
+  `16,000,000 / 9600 = 1666.66 ≈ 1667` (`0x0683`)
+
+* **SysTick Load (1 ms tick for software millis):**
+  `SYSTICK_LOAD = 16,000 - 1 = 15,999`
 
 ### Arduino Nano (16 MHz External Crystal)
-Targeting 9600 baud in asynchronous normal speed mode ($U2X0 = 0$):
-$$\text{UBRR0} = \frac{16,000,000}{16 \times 9600} - 1 = 103 \text{ (0x067)}$$
+Targeting 9600 baud in asynchronous normal speed mode (`U2X0 = 0`):
+
+* **UBRR0 Value:**
+  `UBRR0 = (16,000,000 / (16 * 9600)) - 1 = 103` (`0x067`)
 
 ---
 
