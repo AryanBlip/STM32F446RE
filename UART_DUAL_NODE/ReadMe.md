@@ -1,36 +1,81 @@
-STM32 ↔ Arduino Nano UART Mode Toggle
+# STM32 ↔ Arduino Nano Dual-Role UART Link
 
-A two-node UART link between an STM32 Nucleo-F446RE and an Arduino Nano where each board can act as either a transmitter or a receiver, and the two are always kept in complementary modes. 
-Holding the active transmitter's button for 3 seconds switches the transmitter role to the other board; a short click on the transmitting node toggles the other board's onboard LED.
+A bare-metal, two-node UART control interface between an **STM32 Nucleo-F446RE** and an **Arduino Nano (ATmega328P)**. The core idea was to build a peer-to-peer system where either board can act as the active transmitter or receiver, with a clean handoff mechanism between them—completely skipping standard libraries, HAL, or core abstractions.
 
-All register-level code (GPIO, UART, SysTick) is written manually against the datasheets. 
-No builtin methods such as HAL, Arduino Serial library or digitalWrite()/digitalRead() are used.
+Everything here works directly at the register level against the hardware datasheets (`DDRx`/`PORTx`/`UCSR0x` on the ATmega328P and `RCC`/`GPIOx`/`USARTx` on the STM32).
 
-How it works
-Exactly one board is the transmitter at any time; the other is the receiver. Only the transmitter's button transmits a signal, the receiver's button is inert until it becomes the transmitter.
-Short click on the transmitter sends a command over UART that toggles the other board's onboard LED.
-Holding the transmitter's button for 3 seconds, the transmitter converts itself to receiver and hands over the control of transmitting to the other board.
-On becoming the new transmitter, a board's LED blinks twice, then stays solid on for as long as it remains the transmitter. A board that becomes receiver simply turns its LED off.
-At power-up, by default the STM32 boots as transmitter and the Nano boots as receiver.
+---
 
-STM32 (TX) --- short click ---> toggles Nano's LED
-STM32 (TX) --- 3s hold     ---> STM32 becomes RX, Nano becomes TX (LED blinks x2, then solid)
-Nano (TX)   --- short click ---> toggles STM32's LED
-Nano (TX)   --- 3s hold     ---> Nano becomes RX, STM32 becomes TX (LED blinks x2, then solid)
+## Why Built-in LEDs & How This Scales
 
+To keep the hardware setup lean and easy to debug on a workbench, I used the onboard LEDs (`PA5` on the Nucleo, `PB5`/`D13` on the Nano) for all visual feedback. 
 
-NOTE:
-Common ground between both boards is required — the UART link will be unreliable or non-functional without it.
-Both boards can be powered from a single USB hub connected to one laptop port. Keep the explicit GND jumper wire between the boards regardless — it's doing real work for UART signal integrity and isn't replaced by a shared USB ground path. If you see brownout resets or unreliable ST-Link enumeration, switch to a powered hub.
-USART1_BRR = 1667 assumes the default 16 MHz HSI clock with no PLL/prescaler reconfiguration. If you add clock setup elsewhere, recompute this value.
-SysTick is configured for a 1 ms tick (SYSTICK_LOAD = 16000 - 1 at 16 MHz) and drives a software millis() used for button-hold timing and the blink delay.
-The 3-second hold and short-click blink use a blocking delayMs() — acceptable here since nothing else needs to run during the brief announcement sequence.
-Nano build notes
-Compiled through the Arduino IDE as a .ino, but GPIO and UART0 are driven directly via DDRx/PORTx/PINx and UCSR0x/UDR0x registers rather than Serial/digitalWrite()/digitalRead().
-UBRR0 = 103 gives 9600 baud at the Nano's 16 MHz clock (F_CPU/16/baud - 1), independent of the STM32's BRR value — the two boards only need to agree on the resulting baud rate, not the divisor.
-Button-hold and blink timing use the Arduino core's millis()/delay(), since Timer0 is already running for the core regardless — no need to hand-roll a timer ISR for this.
-Serial.begin() must never be called elsewhere in this sketch — it would silently reconfigure UCSR0/UBRR0 set up by uartInit().
+While the short-click handler currently just toggles an LED, this setup is fundamentally a bare-metal serial link that can transmit any arbitrary signal or payload. 
 
-Known limitations
-Button-hold and short-click detection use simple time-based debouncing, not multi-sample filtering — mechanically noisy buttons may occasionally register a spurious click.
-The blink-then-solid announcement and the 3-second hold detection both block their board's main loop; no other UART or button handling occurs during those windows.
+* **Morse Code / Pulse Transmission:** The short-click trigger and timing loop can easily be extended to send timed pulses or dot/dash sequences over UART.
+* **Remote Execution Triggers:** The simple byte commands used for role handshakes can be swapped for custom packet frames, sensor dumps, or state triggers between heterogeneous microcontrollers.
+
+---
+
+## Behavior & Handoff Logic
+
+At any given point, **exactly one board is the Transmitter (TX)** and the **other is the Receiver (RX)**.
+
++------------------+                   +------------------+
+|   STM32 Nucleo   | <=== USART1 ====> |   Arduino Nano   |
+|   (F446RE Node)  |   (PA9 / PA10)    |   (ATmega328P)   |
++------------------+                   +------------------+
+
+### Operational Rules
+1. **Boot Default:** The STM32 boots up as the active Transmitter; the Arduino Nano boots up as the Receiver.
+2. **Short Click (Transmitter):** Pressing the active transmitter's button sends a command over UART that toggles the receiver's onboard LED. The receiver's button is intentionally inert while in RX mode.
+3. **3-Second Hold (Role Handover):** Holding the active transmitter's button for 3 seconds relinquishes control. It converts itself into a receiver and instructs the other node to take over as the transmitter.
+4. **Role State Indicators:**
+   * **Becoming TX:** The board blinks its onboard LED **twice**, then holds it **solid ON** to signal it is in control.
+   * **Becoming RX:** The board immediately turns its onboard LED **OFF**.
+
+---
+
+## Hardware Setup & Connections
+
+I used a basic 3-wire connection between the two development boards:
+
+| STM32 Nucleo-F446RE | Arduino Nano | Description |
+| :--- | :--- | :--- |
+| **PA9 (USART1_TX)** | **RX0 (PD0)** | Serial Data (STM32 $\rightarrow$ Nano) |
+| **PA10 (USART1_RX)**| **TX1 (PD1)** | Serial Data (Nano $\rightarrow$ STM32) |
+| **GND** | **GND** | **Common Ground Connection** |
+
+> **Grounding Note:** Keep the physical GND jumper between both boards even if they are plugged into the same USB hub. Relying on host-side USB ground paths introduces weird signal drift and intermittent UART corruption. If you run into brownout resets or ST-Link drops, power the setup from an external powered hub.
+
+---
+
+## Clock & Baud Rate Calculations
+
+Both boards communicate at **9600 Baud**. Because we aren't using helper libraries to set up clock dividers automatically, these had to be calculated manually from the raw clock frequencies:
+
+### STM32 Nucleo-F446RE (16 MHz Internal HSI)
+Running on the default 16 MHz HSI clock with no PLL or prescalers enabled:
+$$\text{USART\_BRR} = \frac{16,000,000}{9600} = 1666.66 \approx 1667 \text{ (0x0683)}$$
+
+The SysTick timer is configured for a 1 ms tick to drive a simple software `millis()` counter used for button-hold timing:
+$$\text{SYSTICK\_LOAD} = 16,000 - 1 = 15,999$$
+
+### Arduino Nano (16 MHz External Crystal)
+Targeting 9600 baud in asynchronous normal speed mode ($U2X0 = 0$):
+$$\text{UBRR0} = \frac{16,000,000}{16 \times 9600} - 1 = 103 \text{ (0x067)}$$
+
+---
+
+## Code & Build Notes
+
+* **STM32 Side:** Written in standard C against CMSIS register definitions. Can be compiled directly in STM32CubeIDE or via an `arm-none-eabi-gcc` toolchain without HAL middleware.
+* **Arduino Side:** Written as a `.ino` sketch for quick flashing through the IDE, but bypassing standard core functions. Pins and serial registers are manipulated directly (`UCSR0A-C`, `UBRR0`, `UDR0`, `PORTB`, `DDRB`, `PIND`). 
+* **Important:** Do **not** add `Serial.begin()` anywhere in the Nano code—it will overwrite the manual configuration set in `uartInit()`. The sketch uses native `millis()` / `delay()` calls for timing, which is fine since Timer0 is already running under the hood.
+
+---
+
+## Known Trade-offs
+
+* **Simple Debouncing:** Button detection relies on straightforward time checks rather than multi-sample filtering. Exceptionally noisy mechanical switches might occasionally trigger a false positive click.
+* **Blocking Announcement Delay:** The 3-second hold check and the "blink-twice" handover sequence use blocking delay loops. No button presses or UART messages are processed during those short execution windows.
