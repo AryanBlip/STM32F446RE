@@ -1,0 +1,1 @@
+Src/LD2_MODULE_SELF.o: ../Src/LD2_MODULE_SELF.c

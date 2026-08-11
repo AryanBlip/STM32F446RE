@@ -1,0 +1,1060 @@
+
+UART_DUAL_NODE.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   000001c4  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         0000056c  080001c4  080001c4  000011c4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  08000730  08000738  00001738  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  08000730  08000730  00001738  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  08000730  08000730  00001738  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  08000730  08000738  00001738  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  08000730  08000730  00001730  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  08000734  08000734  00001734  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000000  20000000  20000000  00001738  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .bss          00000020  20000000  08000738  00002000  2**2
+                  ALLOC
+ 10 ._user_heap_stack 00000600  20000020  08000738  00002020  2**0
+                  ALLOC
+ 11 .ARM.attributes 00000030  00000000  00000000  00001738  2**0
+                  CONTENTS, READONLY
+ 12 .debug_info   0000045f  00000000  00000000  00001768  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_abbrev 0000023b  00000000  00000000  00001bc7  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_aranges 00000100  00000000  00000000  00001e08  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_rnglists 000000b2  00000000  00000000  00001f08  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_macro  00001143  00000000  00000000  00001fba  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_line   00000c07  00000000  00000000  000030fd  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_str    0000455e  00000000  00000000  00003d04  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .comment      00000043  00000000  00000000  00008262  2**0
+                  CONTENTS, READONLY
+ 20 .debug_frame  0000030c  00000000  00000000  000082a8  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 21 .debug_line_str 00000070  00000000  00000000  000085b4  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+080001c4 <__do_global_dtors_aux>:
+ 80001c4:	b510      	push	{r4, lr}
+ 80001c6:	4c05      	ldr	r4, [pc, #20]	@ (80001dc <__do_global_dtors_aux+0x18>)
+ 80001c8:	7823      	ldrb	r3, [r4, #0]
+ 80001ca:	b933      	cbnz	r3, 80001da <__do_global_dtors_aux+0x16>
+ 80001cc:	4b04      	ldr	r3, [pc, #16]	@ (80001e0 <__do_global_dtors_aux+0x1c>)
+ 80001ce:	b113      	cbz	r3, 80001d6 <__do_global_dtors_aux+0x12>
+ 80001d0:	4804      	ldr	r0, [pc, #16]	@ (80001e4 <__do_global_dtors_aux+0x20>)
+ 80001d2:	f3af 8000 	nop.w
+ 80001d6:	2301      	movs	r3, #1
+ 80001d8:	7023      	strb	r3, [r4, #0]
+ 80001da:	bd10      	pop	{r4, pc}
+ 80001dc:	20000000 	.word	0x20000000
+ 80001e0:	00000000 	.word	0x00000000
+ 80001e4:	08000718 	.word	0x08000718
+
+080001e8 <frame_dummy>:
+ 80001e8:	b508      	push	{r3, lr}
+ 80001ea:	4b03      	ldr	r3, [pc, #12]	@ (80001f8 <frame_dummy+0x10>)
+ 80001ec:	b11b      	cbz	r3, 80001f6 <frame_dummy+0xe>
+ 80001ee:	4903      	ldr	r1, [pc, #12]	@ (80001fc <frame_dummy+0x14>)
+ 80001f0:	4803      	ldr	r0, [pc, #12]	@ (8000200 <frame_dummy+0x18>)
+ 80001f2:	f3af 8000 	nop.w
+ 80001f6:	bd08      	pop	{r3, pc}
+ 80001f8:	00000000 	.word	0x00000000
+ 80001fc:	20000004 	.word	0x20000004
+ 8000200:	08000718 	.word	0x08000718
+
+08000204 <configureLD2>:
+
+#include <stdint.h>
+
+void configureLD2(){
+ 8000204:	b480      	push	{r7}
+ 8000206:	b085      	sub	sp, #20
+ 8000208:	af00      	add	r7, sp, #0
+    // INITIALIZE LD2 ON STM32F446RE USING BIT MANIPULATION
+   uint32_t * pClckCntrlRgstr = (uint32_t*) 0x40023830;
+ 800020a:	4b0f      	ldr	r3, [pc, #60]	@ (8000248 <configureLD2+0x44>)
+ 800020c:	60fb      	str	r3, [r7, #12]
+   uint32_t * pPortAModeRegstr = (uint32_t*) 0x40020000;
+ 800020e:	4b0f      	ldr	r3, [pc, #60]	@ (800024c <configureLD2+0x48>)
+ 8000210:	60bb      	str	r3, [r7, #8]
+   uint32_t * pPortAOutRegstr = (uint32_t*) 0x40020014;
+ 8000212:	4b0f      	ldr	r3, [pc, #60]	@ (8000250 <configureLD2+0x4c>)
+ 8000214:	607b      	str	r3, [r7, #4]
+
+   //1. ENABLE CLOCK GPIO A PERIPHERAL IN AHB1ENR
+   *pClckCntrlRgstr |= 1;
+ 8000216:	68fb      	ldr	r3, [r7, #12]
+ 8000218:	681b      	ldr	r3, [r3, #0]
+ 800021a:	f043 0201 	orr.w	r2, r3, #1
+ 800021e:	68fb      	ldr	r3, [r7, #12]
+ 8000220:	601a      	str	r2, [r3, #0]
+
+   //2. CONFIGURE MODE OF IO PIN AS OUTPUT
+   //a. CLEAR THE REGISTER
+   *pPortAModeRegstr &= ~(3 << 10);
+ 8000222:	68bb      	ldr	r3, [r7, #8]
+ 8000224:	681b      	ldr	r3, [r3, #0]
+ 8000226:	f423 6240 	bic.w	r2, r3, #3072	@ 0xc00
+ 800022a:	68bb      	ldr	r3, [r7, #8]
+ 800022c:	601a      	str	r2, [r3, #0]
+
+   //b. SET REGISTER AS GENERAL PURPOSE OUT
+   *pPortAModeRegstr |= (1 << 10);
+ 800022e:	68bb      	ldr	r3, [r7, #8]
+ 8000230:	681b      	ldr	r3, [r3, #0]
+ 8000232:	f443 6280 	orr.w	r2, r3, #1024	@ 0x400
+ 8000236:	68bb      	ldr	r3, [r7, #8]
+ 8000238:	601a      	str	r2, [r3, #0]
+
+   //3. SET 5TH BIT OF GPIO OUTPUT DATA REGISTER AS HIGH TO SET PIN 5 AS HIGH
+   //* pPortAOutRegstr |= (1 << 5);
+}
+ 800023a:	bf00      	nop
+ 800023c:	3714      	adds	r7, #20
+ 800023e:	46bd      	mov	sp, r7
+ 8000240:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000244:	4770      	bx	lr
+ 8000246:	bf00      	nop
+ 8000248:	40023830 	.word	0x40023830
+ 800024c:	40020000 	.word	0x40020000
+ 8000250:	40020014 	.word	0x40020014
+
+08000254 <initClocks>:
+
+/*
+ INIT CLOCKS
+ ALL CLOCKS REQUIRED ARE INITIALIZED HERE
+ */
+void initClocks(void){
+ 8000254:	b480      	push	{r7}
+ 8000256:	af00      	add	r7, sp, #0
+	RCC_AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+ 8000258:	4b0b      	ldr	r3, [pc, #44]	@ (8000288 <initClocks+0x34>)
+ 800025a:	681b      	ldr	r3, [r3, #0]
+ 800025c:	4a0a      	ldr	r2, [pc, #40]	@ (8000288 <initClocks+0x34>)
+ 800025e:	f043 0301 	orr.w	r3, r3, #1
+ 8000262:	6013      	str	r3, [r2, #0]
+	RCC_AHB1ENR |= RCC_AHB1ENR_GPIOCEN;
+ 8000264:	4b08      	ldr	r3, [pc, #32]	@ (8000288 <initClocks+0x34>)
+ 8000266:	681b      	ldr	r3, [r3, #0]
+ 8000268:	4a07      	ldr	r2, [pc, #28]	@ (8000288 <initClocks+0x34>)
+ 800026a:	f043 0304 	orr.w	r3, r3, #4
+ 800026e:	6013      	str	r3, [r2, #0]
+	RCC_APB2ENR |= RCC_APB2ENR_USART1EN;
+ 8000270:	4b06      	ldr	r3, [pc, #24]	@ (800028c <initClocks+0x38>)
+ 8000272:	681b      	ldr	r3, [r3, #0]
+ 8000274:	4a05      	ldr	r2, [pc, #20]	@ (800028c <initClocks+0x38>)
+ 8000276:	f043 0310 	orr.w	r3, r3, #16
+ 800027a:	6013      	str	r3, [r2, #0]
+}
+ 800027c:	bf00      	nop
+ 800027e:	46bd      	mov	sp, r7
+ 8000280:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000284:	4770      	bx	lr
+ 8000286:	bf00      	nop
+ 8000288:	40023830 	.word	0x40023830
+ 800028c:	40023844 	.word	0x40023844
+
+08000290 <configPinMode>:
+
+/*
+ CONFIG PINMODE
+ CONFIGURE MDOES OF PIN
+ */
+void configPinMode(void){
+ 8000290:	b480      	push	{r7}
+ 8000292:	af00      	add	r7, sp, #0
+
+	// CLEAR PA9 AND PA10
+	GPIOA_MODER &= ~((3u << 18) | (3u << 20));
+ 8000294:	4b08      	ldr	r3, [pc, #32]	@ (80002b8 <configPinMode+0x28>)
+ 8000296:	681b      	ldr	r3, [r3, #0]
+ 8000298:	4a07      	ldr	r2, [pc, #28]	@ (80002b8 <configPinMode+0x28>)
+ 800029a:	f423 1370 	bic.w	r3, r3, #3932160	@ 0x3c0000
+ 800029e:	6013      	str	r3, [r2, #0]
+
+	// SET PA9 AND PA10 TO AF
+	GPIOA_MODER |= ((2u << 18) | (2u << 20));
+ 80002a0:	4b05      	ldr	r3, [pc, #20]	@ (80002b8 <configPinMode+0x28>)
+ 80002a2:	681b      	ldr	r3, [r3, #0]
+ 80002a4:	4a04      	ldr	r2, [pc, #16]	@ (80002b8 <configPinMode+0x28>)
+ 80002a6:	f443 1320 	orr.w	r3, r3, #2621440	@ 0x280000
+ 80002aa:	6013      	str	r3, [r2, #0]
+
+}
+ 80002ac:	bf00      	nop
+ 80002ae:	46bd      	mov	sp, r7
+ 80002b0:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80002b4:	4770      	bx	lr
+ 80002b6:	bf00      	nop
+ 80002b8:	40020000 	.word	0x40020000
+
+080002bc <setAF>:
+
+/*
+ setAF
+ CONFIGURE ALTERNATE FUNCTION
+ */
+void setAF(void){
+ 80002bc:	b480      	push	{r7}
+ 80002be:	af00      	add	r7, sp, #0
+	// RESET ALTERNATE FUNCTION
+	// AF[1] IS THE ALTERNATE FUNCTION HIGH REGISTER
+	// CLEAR PA9 AND PA10
+	GPIOA_AFR1 &= ~((15u << 4) | (15u << 8));
+ 80002c0:	4b08      	ldr	r3, [pc, #32]	@ (80002e4 <setAF+0x28>)
+ 80002c2:	681b      	ldr	r3, [r3, #0]
+ 80002c4:	4a07      	ldr	r2, [pc, #28]	@ (80002e4 <setAF+0x28>)
+ 80002c6:	f423 637f 	bic.w	r3, r3, #4080	@ 0xff0
+ 80002ca:	6013      	str	r3, [r2, #0]
+
+	//SET ALTERNATE FUNCTION
+	// SET PA9 AND PA10 AS AF
+	GPIOA_AFR1 |= ((7u << 4) | (7u << 8));
+ 80002cc:	4b05      	ldr	r3, [pc, #20]	@ (80002e4 <setAF+0x28>)
+ 80002ce:	681b      	ldr	r3, [r3, #0]
+ 80002d0:	4a04      	ldr	r2, [pc, #16]	@ (80002e4 <setAF+0x28>)
+ 80002d2:	f443 63ee 	orr.w	r3, r3, #1904	@ 0x770
+ 80002d6:	6013      	str	r3, [r2, #0]
+}
+ 80002d8:	bf00      	nop
+ 80002da:	46bd      	mov	sp, r7
+ 80002dc:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80002e0:	4770      	bx	lr
+ 80002e2:	bf00      	nop
+ 80002e4:	40020024 	.word	0x40020024
+
+080002e8 <configUart1Pins>:
+/*
+ configureUartPins
+ CONFIGURES REQUIRED PINS TO BE USED AS UART PINS
+ */
+
+void configUart1Pins(void){
+ 80002e8:	b580      	push	{r7, lr}
+ 80002ea:	af00      	add	r7, sp, #0
+
+	// SET PIN MODE TO ALTERNATE FUNCTION
+	configPinMode();
+ 80002ec:	f7ff ffd0 	bl	8000290 <configPinMode>
+
+	// SET ALTERNATE FUNCTION TO BE UART1
+	setAF();
+ 80002f0:	f7ff ffe4 	bl	80002bc <setAF>
+}
+ 80002f4:	bf00      	nop
+ 80002f6:	bd80      	pop	{r7, pc}
+
+080002f8 <configureUART1>:
+
+/*
+ configureUART1
+ configures UART1 RELATED REGISTERS TO SET UP PERIPHERAL
+ */
+void configureUART1(void){
+ 80002f8:	b480      	push	{r7}
+ 80002fa:	af00      	add	r7, sp, #0
+	USART1_CR1 &= ~( USART1_CR1_OVER8    // Clear OVER8 to use Oversampling by 16 (Bit 15)
+ 80002fc:	4b17      	ldr	r3, [pc, #92]	@ (800035c <configureUART1+0x64>)
+ 80002fe:	681b      	ldr	r3, [r3, #0]
+ 8000300:	4a16      	ldr	r2, [pc, #88]	@ (800035c <configureUART1+0x64>)
+ 8000302:	f423 4331 	bic.w	r3, r3, #45312	@ 0xb100
+ 8000306:	f023 03fc 	bic.w	r3, r3, #252	@ 0xfc
+ 800030a:	6013      	str	r3, [r2, #0]
+	                | (0x1F << 4)        // Clear standard interrupts (PEIE, TXEIE, TCIE, RXNEIE, IDLEIE at Bits 4-8)
+	                | USART1_CR1_TE       // Disable Transmitter (Bit 3)
+	                | USART1_CR1_RE       // Disable Receiver (Bit 2)
+	                );
+
+	USART1_CR2 &= ~( USART1_CR2_LBDIE
+ 800030c:	4b14      	ldr	r3, [pc, #80]	@ (8000360 <configureUART1+0x68>)
+ 800030e:	681b      	ldr	r3, [r3, #0]
+ 8000310:	4a13      	ldr	r2, [pc, #76]	@ (8000360 <configureUART1+0x68>)
+ 8000312:	f423 43f0 	bic.w	r3, r3, #30720	@ 0x7800
+ 8000316:	f023 0340 	bic.w	r3, r3, #64	@ 0x40
+ 800031a:	6013      	str	r3, [r2, #0]
+	                | USART1_CR2_CLKEN
+	                | USART1_CR2_STOP
+	                | USART1_CR2_LINEN
+	               );
+
+	USART1_CR3 &= ~( USART1_CR3_EIE
+ 800031c:	4b11      	ldr	r3, [pc, #68]	@ (8000364 <configureUART1+0x6c>)
+ 800031e:	681b      	ldr	r3, [r3, #0]
+ 8000320:	4a10      	ldr	r2, [pc, #64]	@ (8000364 <configureUART1+0x6c>)
+ 8000322:	f423 737e 	bic.w	r3, r3, #1016	@ 0x3f8
+ 8000326:	f023 0303 	bic.w	r3, r3, #3
+ 800032a:	6013      	str	r3, [r2, #0]
+					| (0x7F << 3)
+					| USART1_CR3_IREN
+			        );
+
+	USART1_CR3 |= USART1_CR3_ONEBIT;
+ 800032c:	4b0d      	ldr	r3, [pc, #52]	@ (8000364 <configureUART1+0x6c>)
+ 800032e:	681b      	ldr	r3, [r3, #0]
+ 8000330:	4a0c      	ldr	r2, [pc, #48]	@ (8000364 <configureUART1+0x6c>)
+ 8000332:	f443 6300 	orr.w	r3, r3, #2048	@ 0x800
+ 8000336:	6013      	str	r3, [r2, #0]
+
+	// Change from 139 (for 115200) to 1667 (for 9600)
+	USART1_BRR = 1667;
+ 8000338:	4b0b      	ldr	r3, [pc, #44]	@ (8000368 <configureUART1+0x70>)
+ 800033a:	f240 6283 	movw	r2, #1667	@ 0x683
+ 800033e:	601a      	str	r2, [r3, #0]
+
+	//ENABLE UART
+	USART1_CR1 |= ( USART1_CR1_UE   // ENABLE UART1
+ 8000340:	4b06      	ldr	r3, [pc, #24]	@ (800035c <configureUART1+0x64>)
+ 8000342:	681b      	ldr	r3, [r3, #0]
+ 8000344:	4a05      	ldr	r2, [pc, #20]	@ (800035c <configureUART1+0x64>)
+ 8000346:	f443 5300 	orr.w	r3, r3, #8192	@ 0x2000
+ 800034a:	f043 030c 	orr.w	r3, r3, #12
+ 800034e:	6013      	str	r3, [r2, #0]
+	              | USART1_CR1_RE   // ENABLE RECEIVER
+	              | USART1_CR1_TE   // ENABLE TRANSMITTER
+	              );
+}
+ 8000350:	bf00      	nop
+ 8000352:	46bd      	mov	sp, r7
+ 8000354:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000358:	4770      	bx	lr
+ 800035a:	bf00      	nop
+ 800035c:	4001100c 	.word	0x4001100c
+ 8000360:	40011010 	.word	0x40011010
+ 8000364:	40011014 	.word	0x40011014
+ 8000368:	40011008 	.word	0x40011008
+
+0800036c <receiveUART>:
+ *receiveUART
+ THIS FUNCTION READS A BYTE OF DATA FROM RECEIVE DATA REGISTER, IF THERE IS DATA
+ TO BE READ, AND RETURNS A BYTE OF DATA READ FROM RECEIVE DATA REGISTER
+ */
+
+uint8_t receiveUART(void){
+ 800036c:	b480      	push	{r7}
+ 800036e:	b083      	sub	sp, #12
+ 8000370:	af00      	add	r7, sp, #0
+	uint8_t rxData = 0;
+ 8000372:	2300      	movs	r3, #0
+ 8000374:	71fb      	strb	r3, [r7, #7]
+
+	//IF THERE IS DATA IN RECEIVE DATA REGISTER
+	// USART_ISR_RXNE EXPANDS TO (1 << 5)
+	if (USART1_ISR & USART_ISR_RXNE){
+ 8000376:	4b08      	ldr	r3, [pc, #32]	@ (8000398 <receiveUART+0x2c>)
+ 8000378:	681b      	ldr	r3, [r3, #0]
+ 800037a:	f003 0320 	and.w	r3, r3, #32
+ 800037e:	2b00      	cmp	r3, #0
+ 8000380:	d002      	beq.n	8000388 <receiveUART+0x1c>
+		rxData = USART1_DR;
+ 8000382:	4b06      	ldr	r3, [pc, #24]	@ (800039c <receiveUART+0x30>)
+ 8000384:	681b      	ldr	r3, [r3, #0]
+ 8000386:	71fb      	strb	r3, [r7, #7]
+	}
+
+	return rxData;
+ 8000388:	79fb      	ldrb	r3, [r7, #7]
+}
+ 800038a:	4618      	mov	r0, r3
+ 800038c:	370c      	adds	r7, #12
+ 800038e:	46bd      	mov	sp, r7
+ 8000390:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000394:	4770      	bx	lr
+ 8000396:	bf00      	nop
+ 8000398:	40011000 	.word	0x40011000
+ 800039c:	40011004 	.word	0x40011004
+
+080003a0 <transmitUART>:
+
+/*
+ transmitUART(uint8_T data)
+ This function sends a byte of data over UART
+ */
+void transmitUART(uint8_t data){
+ 80003a0:	b480      	push	{r7}
+ 80003a2:	b083      	sub	sp, #12
+ 80003a4:	af00      	add	r7, sp, #0
+ 80003a6:	4603      	mov	r3, r0
+ 80003a8:	71fb      	strb	r3, [r7, #7]
+	//WAIT UNTILL TRANSMIT DATA REGISTER IS READY TO TAKE DATA
+	//USART_ISR_TXE EXPANDS TO (1 << 7)
+	while (!(USART1_ISR & USART_ISR_TXE));
+ 80003aa:	bf00      	nop
+ 80003ac:	4b07      	ldr	r3, [pc, #28]	@ (80003cc <transmitUART+0x2c>)
+ 80003ae:	681b      	ldr	r3, [r3, #0]
+ 80003b0:	f003 0380 	and.w	r3, r3, #128	@ 0x80
+ 80003b4:	2b00      	cmp	r3, #0
+ 80003b6:	d0f9      	beq.n	80003ac <transmitUART+0xc>
+
+	USART1_DR = data;
+ 80003b8:	4a05      	ldr	r2, [pc, #20]	@ (80003d0 <transmitUART+0x30>)
+ 80003ba:	79fb      	ldrb	r3, [r7, #7]
+ 80003bc:	6013      	str	r3, [r2, #0]
+}
+ 80003be:	bf00      	nop
+ 80003c0:	370c      	adds	r7, #12
+ 80003c2:	46bd      	mov	sp, r7
+ 80003c4:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80003c8:	4770      	bx	lr
+ 80003ca:	bf00      	nop
+ 80003cc:	40011000 	.word	0x40011000
+ 80003d0:	40011004 	.word	0x40011004
+
+080003d4 <configUserButton>:
+
+/*
+ configUserButton
+ CONFIGURES PC13 (B1) AS A DIGITAL INPUT
+ */
+void configUserButton(void){
+ 80003d4:	b480      	push	{r7}
+ 80003d6:	af00      	add	r7, sp, #0
+	GPIOC_MODER &= ~(3u << (USER_BUTTON_PIN * 2)); // 00 = input mode
+ 80003d8:	4b05      	ldr	r3, [pc, #20]	@ (80003f0 <configUserButton+0x1c>)
+ 80003da:	681b      	ldr	r3, [r3, #0]
+ 80003dc:	4a04      	ldr	r2, [pc, #16]	@ (80003f0 <configUserButton+0x1c>)
+ 80003de:	f023 6340 	bic.w	r3, r3, #201326592	@ 0xc000000
+ 80003e2:	6013      	str	r3, [r2, #0]
+}
+ 80003e4:	bf00      	nop
+ 80003e6:	46bd      	mov	sp, r7
+ 80003e8:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80003ec:	4770      	bx	lr
+ 80003ee:	bf00      	nop
+ 80003f0:	40020800 	.word	0x40020800
+
+080003f4 <isButtonPressed>:
+
+/*
+ isButtonPressed
+ RETURNS TRUE IF B1 IS CURRENTLY HELD (ACTIVE-LOW)
+ */
+bool isButtonPressed(void){
+ 80003f4:	b480      	push	{r7}
+ 80003f6:	af00      	add	r7, sp, #0
+	return ((GPIOC_IDR & (1u << USER_BUTTON_PIN)) == 0);
+ 80003f8:	4b06      	ldr	r3, [pc, #24]	@ (8000414 <isButtonPressed+0x20>)
+ 80003fa:	681b      	ldr	r3, [r3, #0]
+ 80003fc:	f403 5300 	and.w	r3, r3, #8192	@ 0x2000
+ 8000400:	2b00      	cmp	r3, #0
+ 8000402:	bf0c      	ite	eq
+ 8000404:	2301      	moveq	r3, #1
+ 8000406:	2300      	movne	r3, #0
+ 8000408:	b2db      	uxtb	r3, r3
+}
+ 800040a:	4618      	mov	r0, r3
+ 800040c:	46bd      	mov	sp, r7
+ 800040e:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000412:	4770      	bx	lr
+ 8000414:	40020810 	.word	0x40020810
+
+08000418 <initSysTick>:
+
+/*
+ initSysTick
+ CONFIGURES SYSTICK TO INTERRUPT EVERY 1ms (ASSUMES 16MHz HSI, NO PLL)
+ */
+void initSysTick(void){
+ 8000418:	b480      	push	{r7}
+ 800041a:	af00      	add	r7, sp, #0
+	SYSTICK_LOAD = 16000u - 1u;
+ 800041c:	4b07      	ldr	r3, [pc, #28]	@ (800043c <initSysTick+0x24>)
+ 800041e:	f643 627f 	movw	r2, #15999	@ 0x3e7f
+ 8000422:	601a      	str	r2, [r3, #0]
+	SYSTICK_VAL  = 0;
+ 8000424:	4b06      	ldr	r3, [pc, #24]	@ (8000440 <initSysTick+0x28>)
+ 8000426:	2200      	movs	r2, #0
+ 8000428:	601a      	str	r2, [r3, #0]
+	SYSTICK_CTRL = SYSTICK_CTRL_CLKSOURCE | SYSTICK_CTRL_TICKINT | SYSTICK_CTRL_ENABLE;
+ 800042a:	4b06      	ldr	r3, [pc, #24]	@ (8000444 <initSysTick+0x2c>)
+ 800042c:	2207      	movs	r2, #7
+ 800042e:	601a      	str	r2, [r3, #0]
+}
+ 8000430:	bf00      	nop
+ 8000432:	46bd      	mov	sp, r7
+ 8000434:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000438:	4770      	bx	lr
+ 800043a:	bf00      	nop
+ 800043c:	e000e014 	.word	0xe000e014
+ 8000440:	e000e018 	.word	0xe000e018
+ 8000444:	e000e010 	.word	0xe000e010
+
+08000448 <SysTick_Handler>:
+
+/*
+ SysTick_Handler
+ CORE INTERRUPT HANDLER, FIRES EVERY 1ms
+ */
+void SysTick_Handler(void){
+ 8000448:	b480      	push	{r7}
+ 800044a:	af00      	add	r7, sp, #0
+	g_millis++;
+ 800044c:	4b04      	ldr	r3, [pc, #16]	@ (8000460 <SysTick_Handler+0x18>)
+ 800044e:	681b      	ldr	r3, [r3, #0]
+ 8000450:	3301      	adds	r3, #1
+ 8000452:	4a03      	ldr	r2, [pc, #12]	@ (8000460 <SysTick_Handler+0x18>)
+ 8000454:	6013      	str	r3, [r2, #0]
+}
+ 8000456:	bf00      	nop
+ 8000458:	46bd      	mov	sp, r7
+ 800045a:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 800045e:	4770      	bx	lr
+ 8000460:	2000001c 	.word	0x2000001c
+
+08000464 <millis>:
+
+/*
+ millis
+ RETURNS MILLISECONDS ELAPSED SINCE SYSTICK WAS ENABLED
+ */
+uint32_t millis(void){
+ 8000464:	b480      	push	{r7}
+ 8000466:	af00      	add	r7, sp, #0
+	return g_millis;
+ 8000468:	4b03      	ldr	r3, [pc, #12]	@ (8000478 <millis+0x14>)
+ 800046a:	681b      	ldr	r3, [r3, #0]
+}
+ 800046c:	4618      	mov	r0, r3
+ 800046e:	46bd      	mov	sp, r7
+ 8000470:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000474:	4770      	bx	lr
+ 8000476:	bf00      	nop
+ 8000478:	2000001c 	.word	0x2000001c
+
+0800047c <initUART>:
+
+/*
+ INIT UART
+ THIS FUNCTION CONTAINS ALL CODE TO INITIALIZE UART
+ */
+void initUART(void){
+ 800047c:	b580      	push	{r7, lr}
+ 800047e:	af00      	add	r7, sp, #0
+
+	// INITIALIZE CLOCKS
+	initClocks();
+ 8000480:	f7ff fee8 	bl	8000254 <initClocks>
+
+	//CONFIGURE PINS TO UART1
+	configUart1Pins();
+ 8000484:	f7ff ff30 	bl	80002e8 <configUart1Pins>
+
+	// CONFIGURE UART1
+	configureUART1();
+ 8000488:	f7ff ff36 	bl	80002f8 <configureUART1>
+
+	//CONFIGURE LD2
+	configureLD2();
+ 800048c:	f7ff feba 	bl	8000204 <configureLD2>
+
+	//CONFIGURE USER BUTTON
+	configUserButton();
+ 8000490:	f7ff ffa0 	bl	80003d4 <configUserButton>
+
+	//START MILLISECOND TIMEBASE
+	initSysTick();
+ 8000494:	f7ff ffc0 	bl	8000418 <initSysTick>
+}
+ 8000498:	bf00      	nop
+ 800049a:	bd80      	pop	{r7, pc}
+
+0800049c <LD2_ON>:
+
+void LD2_ON(void){
+ 800049c:	b480      	push	{r7}
+ 800049e:	af00      	add	r7, sp, #0
+	LD2 |= (1 << 5);
+ 80004a0:	4b05      	ldr	r3, [pc, #20]	@ (80004b8 <LD2_ON+0x1c>)
+ 80004a2:	681b      	ldr	r3, [r3, #0]
+ 80004a4:	4a04      	ldr	r2, [pc, #16]	@ (80004b8 <LD2_ON+0x1c>)
+ 80004a6:	f043 0320 	orr.w	r3, r3, #32
+ 80004aa:	6013      	str	r3, [r2, #0]
+}
+ 80004ac:	bf00      	nop
+ 80004ae:	46bd      	mov	sp, r7
+ 80004b0:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80004b4:	4770      	bx	lr
+ 80004b6:	bf00      	nop
+ 80004b8:	40020014 	.word	0x40020014
+
+080004bc <LD2_OFF>:
+
+void LD2_OFF(void){
+ 80004bc:	b480      	push	{r7}
+ 80004be:	af00      	add	r7, sp, #0
+	LD2 &= ~(1 << 5);
+ 80004c0:	4b05      	ldr	r3, [pc, #20]	@ (80004d8 <LD2_OFF+0x1c>)
+ 80004c2:	681b      	ldr	r3, [r3, #0]
+ 80004c4:	4a04      	ldr	r2, [pc, #16]	@ (80004d8 <LD2_OFF+0x1c>)
+ 80004c6:	f023 0320 	bic.w	r3, r3, #32
+ 80004ca:	6013      	str	r3, [r2, #0]
+}
+ 80004cc:	bf00      	nop
+ 80004ce:	46bd      	mov	sp, r7
+ 80004d0:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80004d4:	4770      	bx	lr
+ 80004d6:	bf00      	nop
+ 80004d8:	40020014 	.word	0x40020014
+
+080004dc <applyModeToLD2>:
+
+/*
+ applyModeToLD2
+ TRANSMITTER MODE -> LD2 SOLID ON. RECEIVER MODE -> LD2 OFF (TOGGLED BY REMOTE COMMANDS INSTEAD)
+ */
+void applyModeToLD2(DeviceMode_t mode){
+ 80004dc:	b580      	push	{r7, lr}
+ 80004de:	b082      	sub	sp, #8
+ 80004e0:	af00      	add	r7, sp, #0
+ 80004e2:	4603      	mov	r3, r0
+ 80004e4:	71fb      	strb	r3, [r7, #7]
+	if (mode == MODE_TRANSMITTER){
+ 80004e6:	79fb      	ldrb	r3, [r7, #7]
+ 80004e8:	2b01      	cmp	r3, #1
+ 80004ea:	d102      	bne.n	80004f2 <applyModeToLD2+0x16>
+		LD2_ON();
+ 80004ec:	f7ff ffd6 	bl	800049c <LD2_ON>
+	} else {
+		LD2_OFF();
+	}
+}
+ 80004f0:	e001      	b.n	80004f6 <applyModeToLD2+0x1a>
+		LD2_OFF();
+ 80004f2:	f7ff ffe3 	bl	80004bc <LD2_OFF>
+}
+ 80004f6:	bf00      	nop
+ 80004f8:	3708      	adds	r7, #8
+ 80004fa:	46bd      	mov	sp, r7
+ 80004fc:	bd80      	pop	{r7, pc}
+
+080004fe <delayMs>:
+
+/*
+ delayMs
+ BLOCKING DELAY BUILT ON THE EXISTING SYSTICK MILLISECOND COUNTER
+ */
+void delayMs(uint32_t ms){
+ 80004fe:	b580      	push	{r7, lr}
+ 8000500:	b084      	sub	sp, #16
+ 8000502:	af00      	add	r7, sp, #0
+ 8000504:	6078      	str	r0, [r7, #4]
+	uint32_t start = millis();
+ 8000506:	f7ff ffad 	bl	8000464 <millis>
+ 800050a:	60f8      	str	r0, [r7, #12]
+	while ((millis() - start) < ms);
+ 800050c:	bf00      	nop
+ 800050e:	f7ff ffa9 	bl	8000464 <millis>
+ 8000512:	4602      	mov	r2, r0
+ 8000514:	68fb      	ldr	r3, [r7, #12]
+ 8000516:	1ad3      	subs	r3, r2, r3
+ 8000518:	687a      	ldr	r2, [r7, #4]
+ 800051a:	429a      	cmp	r2, r3
+ 800051c:	d8f7      	bhi.n	800050e <delayMs+0x10>
+}
+ 800051e:	bf00      	nop
+ 8000520:	bf00      	nop
+ 8000522:	3710      	adds	r7, #16
+ 8000524:	46bd      	mov	sp, r7
+ 8000526:	bd80      	pop	{r7, pc}
+
+08000528 <announceTransmitterMode>:
+/*
+ announceTransmitterMode
+ BLINKS LD2 TWICE (500ms ON / 500ms OFF EACH) THEN LEAVES IT SOLID ON
+ CALLED ONLY WHEN THIS BOARD NEWLY BECOMES THE TRANSMITTER
+ */
+void announceTransmitterMode(void){
+ 8000528:	b580      	push	{r7, lr}
+ 800052a:	b082      	sub	sp, #8
+ 800052c:	af00      	add	r7, sp, #0
+	for (uint8_t i = 0; i < 2; i++){
+ 800052e:	2300      	movs	r3, #0
+ 8000530:	71fb      	strb	r3, [r7, #7]
+ 8000532:	e00e      	b.n	8000552 <announceTransmitterMode+0x2a>
+		LD2_ON();
+ 8000534:	f7ff ffb2 	bl	800049c <LD2_ON>
+		delayMs(500);
+ 8000538:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 800053c:	f7ff ffdf 	bl	80004fe <delayMs>
+		LD2_OFF();
+ 8000540:	f7ff ffbc 	bl	80004bc <LD2_OFF>
+		delayMs(500);
+ 8000544:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000548:	f7ff ffd9 	bl	80004fe <delayMs>
+	for (uint8_t i = 0; i < 2; i++){
+ 800054c:	79fb      	ldrb	r3, [r7, #7]
+ 800054e:	3301      	adds	r3, #1
+ 8000550:	71fb      	strb	r3, [r7, #7]
+ 8000552:	79fb      	ldrb	r3, [r7, #7]
+ 8000554:	2b01      	cmp	r3, #1
+ 8000556:	d9ed      	bls.n	8000534 <announceTransmitterMode+0xc>
+	}
+	LD2_ON();
+ 8000558:	f7ff ffa0 	bl	800049c <LD2_ON>
+}
+ 800055c:	bf00      	nop
+ 800055e:	3708      	adds	r7, #8
+ 8000560:	46bd      	mov	sp, r7
+ 8000562:	bd80      	pop	{r7, pc}
+
+08000564 <main>:
+
+int main(void){
+ 8000564:	b580      	push	{r7, lr}
+ 8000566:	b084      	sub	sp, #16
+ 8000568:	af00      	add	r7, sp, #0
+	// SET UP UART, BUTTON, SYSTICK
+	initUART();
+ 800056a:	f7ff ff87 	bl	800047c <initUART>
+
+	// Default: STM32 boots as TRANSMITTER, Nano boots as RECEIVER (complementary).
+	DeviceMode_t currentMode = MODE_TRANSMITTER;
+ 800056e:	2301      	movs	r3, #1
+ 8000570:	73fb      	strb	r3, [r7, #15]
+	applyModeToLD2(currentMode);
+ 8000572:	7bfb      	ldrb	r3, [r7, #15]
+ 8000574:	4618      	mov	r0, r3
+ 8000576:	f7ff ffb1 	bl	80004dc <applyModeToLD2>
+
+	bool buttonWasPressed  = false;
+ 800057a:	2300      	movs	r3, #0
+ 800057c:	73bb      	strb	r3, [r7, #14]
+	uint32_t pressStartTime = 0;
+ 800057e:	2300      	movs	r3, #0
+ 8000580:	60bb      	str	r3, [r7, #8]
+	bool holdHandled        = false;
+ 8000582:	2300      	movs	r3, #0
+ 8000584:	71fb      	strb	r3, [r7, #7]
+
+	while (1){
+
+		/* ---- Handle incoming command from the Nano ---- */
+		uint8_t received_char = receiveUART();
+ 8000586:	f7ff fef1 	bl	800036c <receiveUART>
+ 800058a:	4603      	mov	r3, r0
+ 800058c:	71bb      	strb	r3, [r7, #6]
+		if (received_char == CMD_TOGGLE_LED){
+ 800058e:	79bb      	ldrb	r3, [r7, #6]
+ 8000590:	2ba5      	cmp	r3, #165	@ 0xa5
+ 8000592:	d106      	bne.n	80005a2 <main+0x3e>
+
+			// RECEIVER MODE: REMOTE ASKED US TO TOGGLE OUR INDICATOR
+			LD2 ^= (1 << 5);
+ 8000594:	4b38      	ldr	r3, [pc, #224]	@ (8000678 <main+0x114>)
+ 8000596:	681b      	ldr	r3, [r3, #0]
+ 8000598:	4a37      	ldr	r2, [pc, #220]	@ (8000678 <main+0x114>)
+ 800059a:	f083 0320 	eor.w	r3, r3, #32
+ 800059e:	6013      	str	r3, [r2, #0]
+ 80005a0:	e013      	b.n	80005ca <main+0x66>
+
+		} else if (received_char == CMD_TOGGLE_MODE){
+ 80005a2:	79bb      	ldrb	r3, [r7, #6]
+ 80005a4:	2b5a      	cmp	r3, #90	@ 0x5a
+ 80005a6:	d110      	bne.n	80005ca <main+0x66>
+
+			// ONLY THE TRANSMITTER INITIATES A MODE SWITCH; WE JUST FOLLOW
+			currentMode = (currentMode == MODE_RECEIVER) ? MODE_TRANSMITTER : MODE_RECEIVER;
+ 80005a8:	7bfb      	ldrb	r3, [r7, #15]
+ 80005aa:	2b00      	cmp	r3, #0
+ 80005ac:	bf0c      	ite	eq
+ 80005ae:	2301      	moveq	r3, #1
+ 80005b0:	2300      	movne	r3, #0
+ 80005b2:	b2db      	uxtb	r3, r3
+ 80005b4:	73fb      	strb	r3, [r7, #15]
+			if (currentMode == MODE_TRANSMITTER){
+ 80005b6:	7bfb      	ldrb	r3, [r7, #15]
+ 80005b8:	2b01      	cmp	r3, #1
+ 80005ba:	d102      	bne.n	80005c2 <main+0x5e>
+				announceTransmitterMode();
+ 80005bc:	f7ff ffb4 	bl	8000528 <announceTransmitterMode>
+ 80005c0:	e003      	b.n	80005ca <main+0x66>
+			} else {
+				applyModeToLD2(currentMode);
+ 80005c2:	7bfb      	ldrb	r3, [r7, #15]
+ 80005c4:	4618      	mov	r0, r3
+ 80005c6:	f7ff ff89 	bl	80004dc <applyModeToLD2>
+			}
+		}
+
+		/* ---- Local button state machine (B1, PC13) ---- */
+		bool pressed = isButtonPressed();
+ 80005ca:	f7ff ff13 	bl	80003f4 <isButtonPressed>
+ 80005ce:	4603      	mov	r3, r0
+ 80005d0:	717b      	strb	r3, [r7, #5]
+
+		if (pressed && !buttonWasPressed){
+ 80005d2:	797b      	ldrb	r3, [r7, #5]
+ 80005d4:	2b00      	cmp	r3, #0
+ 80005d6:	d00a      	beq.n	80005ee <main+0x8a>
+ 80005d8:	7bbb      	ldrb	r3, [r7, #14]
+ 80005da:	f083 0301 	eor.w	r3, r3, #1
+ 80005de:	b2db      	uxtb	r3, r3
+ 80005e0:	2b00      	cmp	r3, #0
+ 80005e2:	d004      	beq.n	80005ee <main+0x8a>
+			// Just pressed: start timing
+			pressStartTime = millis();
+ 80005e4:	f7ff ff3e 	bl	8000464 <millis>
+ 80005e8:	60b8      	str	r0, [r7, #8]
+			holdHandled = false;
+ 80005ea:	2300      	movs	r3, #0
+ 80005ec:	71fb      	strb	r3, [r7, #7]
+		}
+
+		// ONLY THE TRANSMITTER MAY INITIATE A MODE SWITCH FROM ITS OWN BUTTON
+		if (currentMode == MODE_TRANSMITTER){
+ 80005ee:	7bfb      	ldrb	r3, [r7, #15]
+ 80005f0:	2b01      	cmp	r3, #1
+ 80005f2:	d11f      	bne.n	8000634 <main+0xd0>
+			if (pressed && buttonWasPressed && !holdHandled){
+ 80005f4:	797b      	ldrb	r3, [r7, #5]
+ 80005f6:	2b00      	cmp	r3, #0
+ 80005f8:	d01c      	beq.n	8000634 <main+0xd0>
+ 80005fa:	7bbb      	ldrb	r3, [r7, #14]
+ 80005fc:	2b00      	cmp	r3, #0
+ 80005fe:	d019      	beq.n	8000634 <main+0xd0>
+ 8000600:	79fb      	ldrb	r3, [r7, #7]
+ 8000602:	f083 0301 	eor.w	r3, r3, #1
+ 8000606:	b2db      	uxtb	r3, r3
+ 8000608:	2b00      	cmp	r3, #0
+ 800060a:	d013      	beq.n	8000634 <main+0xd0>
+				if ((millis() - pressStartTime) >= HOLD_THRESHOLD_MS){
+ 800060c:	f7ff ff2a 	bl	8000464 <millis>
+ 8000610:	4602      	mov	r2, r0
+ 8000612:	68bb      	ldr	r3, [r7, #8]
+ 8000614:	1ad3      	subs	r3, r2, r3
+ 8000616:	f640 32b7 	movw	r2, #2999	@ 0xbb7
+ 800061a:	4293      	cmp	r3, r2
+ 800061c:	d90a      	bls.n	8000634 <main+0xd0>
+					// Held 3s: switch to receiver, tell the Nano to become transmitter
+					currentMode = MODE_RECEIVER;
+ 800061e:	2300      	movs	r3, #0
+ 8000620:	73fb      	strb	r3, [r7, #15]
+					applyModeToLD2(currentMode);
+ 8000622:	7bfb      	ldrb	r3, [r7, #15]
+ 8000624:	4618      	mov	r0, r3
+ 8000626:	f7ff ff59 	bl	80004dc <applyModeToLD2>
+					transmitUART(CMD_TOGGLE_MODE);
+ 800062a:	205a      	movs	r0, #90	@ 0x5a
+ 800062c:	f7ff feb8 	bl	80003a0 <transmitUART>
+					holdHandled = true;
+ 8000630:	2301      	movs	r3, #1
+ 8000632:	71fb      	strb	r3, [r7, #7]
+				}
+			}
+		}
+
+		if (!pressed && buttonWasPressed){
+ 8000634:	797b      	ldrb	r3, [r7, #5]
+ 8000636:	f083 0301 	eor.w	r3, r3, #1
+ 800063a:	b2db      	uxtb	r3, r3
+ 800063c:	2b00      	cmp	r3, #0
+ 800063e:	d017      	beq.n	8000670 <main+0x10c>
+ 8000640:	7bbb      	ldrb	r3, [r7, #14]
+ 8000642:	2b00      	cmp	r3, #0
+ 8000644:	d014      	beq.n	8000670 <main+0x10c>
+			uint32_t heldFor = millis() - pressStartTime;
+ 8000646:	f7ff ff0d 	bl	8000464 <millis>
+ 800064a:	4602      	mov	r2, r0
+ 800064c:	68bb      	ldr	r3, [r7, #8]
+ 800064e:	1ad3      	subs	r3, r2, r3
+ 8000650:	603b      	str	r3, [r7, #0]
+			if (!holdHandled && heldFor >= DEBOUNCE_MS){
+ 8000652:	79fb      	ldrb	r3, [r7, #7]
+ 8000654:	f083 0301 	eor.w	r3, r3, #1
+ 8000658:	b2db      	uxtb	r3, r3
+ 800065a:	2b00      	cmp	r3, #0
+ 800065c:	d008      	beq.n	8000670 <main+0x10c>
+ 800065e:	683b      	ldr	r3, [r7, #0]
+ 8000660:	2b31      	cmp	r3, #49	@ 0x31
+ 8000662:	d905      	bls.n	8000670 <main+0x10c>
+				// Short click (released before the 3s threshold)
+				if (currentMode == MODE_TRANSMITTER){
+ 8000664:	7bfb      	ldrb	r3, [r7, #15]
+ 8000666:	2b01      	cmp	r3, #1
+ 8000668:	d102      	bne.n	8000670 <main+0x10c>
+					transmitUART(CMD_TOGGLE_LED);
+ 800066a:	20a5      	movs	r0, #165	@ 0xa5
+ 800066c:	f7ff fe98 	bl	80003a0 <transmitUART>
+				}
+			}
+		}
+
+		buttonWasPressed = pressed;
+ 8000670:	797b      	ldrb	r3, [r7, #5]
+ 8000672:	73bb      	strb	r3, [r7, #14]
+	while (1){
+ 8000674:	e787      	b.n	8000586 <main+0x22>
+ 8000676:	bf00      	nop
+ 8000678:	40020014 	.word	0x40020014
+
+0800067c <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 800067c:	480d      	ldr	r0, [pc, #52]	@ (80006b4 <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 800067e:	4685      	mov	sp, r0
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 8000680:	f3af 8000 	nop.w
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 8000684:	480c      	ldr	r0, [pc, #48]	@ (80006b8 <LoopForever+0x6>)
+  ldr r1, =_edata
+ 8000686:	490d      	ldr	r1, [pc, #52]	@ (80006bc <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 8000688:	4a0d      	ldr	r2, [pc, #52]	@ (80006c0 <LoopForever+0xe>)
+  movs r3, #0
+ 800068a:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 800068c:	e002      	b.n	8000694 <LoopCopyDataInit>
+
+0800068e <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 800068e:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 8000690:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 8000692:	3304      	adds	r3, #4
+
+08000694 <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 8000694:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 8000696:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 8000698:	d3f9      	bcc.n	800068e <CopyDataInit>
+
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 800069a:	4a0a      	ldr	r2, [pc, #40]	@ (80006c4 <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 800069c:	4c0a      	ldr	r4, [pc, #40]	@ (80006c8 <LoopForever+0x16>)
+  movs r3, #0
+ 800069e:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 80006a0:	e001      	b.n	80006a6 <LoopFillZerobss>
+
+080006a2 <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 80006a2:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 80006a4:	3204      	adds	r2, #4
+
+080006a6 <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 80006a6:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 80006a8:	d3fb      	bcc.n	80006a2 <FillZerobss>
+
+
+/* Call static constructors */
+  bl __libc_init_array
+ 80006aa:	f000 f811 	bl	80006d0 <__libc_init_array>
+/* Call the application's entry point.*/
+
+  bl main
+ 80006ae:	f7ff ff59 	bl	8000564 <main>
+
+080006b2 <LoopForever>:
+
+LoopForever:
+  b LoopForever
+ 80006b2:	e7fe      	b.n	80006b2 <LoopForever>
+  ldr   r0, =_estack
+ 80006b4:	20020000 	.word	0x20020000
+  ldr r0, =_sdata
+ 80006b8:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 80006bc:	20000000 	.word	0x20000000
+  ldr r2, =_sidata
+ 80006c0:	08000738 	.word	0x08000738
+  ldr r2, =_sbss
+ 80006c4:	20000000 	.word	0x20000000
+  ldr r4, =_ebss
+ 80006c8:	20000020 	.word	0x20000020
+
+080006cc <ADC_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 80006cc:	e7fe      	b.n	80006cc <ADC_IRQHandler>
+	...
+
+080006d0 <__libc_init_array>:
+ 80006d0:	b570      	push	{r4, r5, r6, lr}
+ 80006d2:	4d0d      	ldr	r5, [pc, #52]	@ (8000708 <__libc_init_array+0x38>)
+ 80006d4:	4c0d      	ldr	r4, [pc, #52]	@ (800070c <__libc_init_array+0x3c>)
+ 80006d6:	1b64      	subs	r4, r4, r5
+ 80006d8:	10a4      	asrs	r4, r4, #2
+ 80006da:	2600      	movs	r6, #0
+ 80006dc:	42a6      	cmp	r6, r4
+ 80006de:	d109      	bne.n	80006f4 <__libc_init_array+0x24>
+ 80006e0:	4d0b      	ldr	r5, [pc, #44]	@ (8000710 <__libc_init_array+0x40>)
+ 80006e2:	4c0c      	ldr	r4, [pc, #48]	@ (8000714 <__libc_init_array+0x44>)
+ 80006e4:	f000 f818 	bl	8000718 <_init>
+ 80006e8:	1b64      	subs	r4, r4, r5
+ 80006ea:	10a4      	asrs	r4, r4, #2
+ 80006ec:	2600      	movs	r6, #0
+ 80006ee:	42a6      	cmp	r6, r4
+ 80006f0:	d105      	bne.n	80006fe <__libc_init_array+0x2e>
+ 80006f2:	bd70      	pop	{r4, r5, r6, pc}
+ 80006f4:	f855 3b04 	ldr.w	r3, [r5], #4
+ 80006f8:	4798      	blx	r3
+ 80006fa:	3601      	adds	r6, #1
+ 80006fc:	e7ee      	b.n	80006dc <__libc_init_array+0xc>
+ 80006fe:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000702:	4798      	blx	r3
+ 8000704:	3601      	adds	r6, #1
+ 8000706:	e7f2      	b.n	80006ee <__libc_init_array+0x1e>
+ 8000708:	08000730 	.word	0x08000730
+ 800070c:	08000730 	.word	0x08000730
+ 8000710:	08000730 	.word	0x08000730
+ 8000714:	08000734 	.word	0x08000734
+
+08000718 <_init>:
+ 8000718:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 800071a:	bf00      	nop
+ 800071c:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800071e:	bc08      	pop	{r3}
+ 8000720:	469e      	mov	lr, r3
+ 8000722:	4770      	bx	lr
+
+08000724 <_fini>:
+ 8000724:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000726:	bf00      	nop
+ 8000728:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800072a:	bc08      	pop	{r3}
+ 800072c:	469e      	mov	lr, r3
+ 800072e:	4770      	bx	lr
