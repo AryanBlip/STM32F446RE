@@ -1,6 +1,6 @@
 # STM32 ↔ Arduino Nano Dual-Role UART Link
 
-A bare-metal, two-node UART control interface between an **STM32 Nucleo-F446RE** and an **Arduino Nano (ATmega328P)**. The core idea was to build a peer-to-peer system where either board can act as the active transmitter or receiver, with a clean handoff mechanism between them—completely skipping standard libraries, HAL, or core abstractions.
+A bare-metal, two-node UART control interface between an **STM32 Nucleo-F446RE** and an **Arduino Nano (ATmega328P)**. The core idea is to build a peer-to-peer system where either board can act as the active transmitter or receiver, with a clean handoff mechanism between them without using standard libraries, HAL, or core abstractions.
 
 Everything here works directly at the register level against the hardware datasheets (`DDRx`/`PORTx`/`UCSR0x` on the ATmega328P and `RCC`/`GPIOx`/`USARTx` on the STM32).
 
@@ -8,9 +8,9 @@ Everything here works directly at the register level against the hardware datash
 
 ## Why Built-in LEDs & How This Scales
 
-To keep the hardware setup lean and easy to debug on a workbench, I used the onboard LEDs (`PA5` on the Nucleo, `PB5`/`D13` on the Nano) for all visual feedback. 
+To keep the hardware setup clean, simple and easy to debug on a workbench, onboard LEDs were used (`PA5` on the Nucleo, `D13` on the Nano) for all visual feedback. 
 
-While the short-click handler currently just toggles an LED, this setup is fundamentally a bare-metal serial link that can transmit any arbitrary signal or payload. 
+The short-click of a button currently just toggles an LED, this setup is fundamentally a bare-metal serial link that can transmit any arbitrary signal or payload. 
 
 * **Morse Code / Pulse Transmission:** The short-click trigger and timing loop can easily be extended to send timed pulses or dot/dash sequences over UART.
 * **Remote Execution Triggers:** The simple byte commands used for role handshakes can be swapped for custom packet frames, sensor dumps, or state triggers between heterogeneous microcontrollers.
@@ -29,7 +29,7 @@ At any given point, **exactly one board is the Transmitter (TX)** and the **othe
 ### Operational Rules
 1. **Boot Default:** The STM32 boots up as the active Transmitter; the Arduino Nano boots up as the Receiver.
 2. **Short Click (Transmitter):** Pressing the active transmitter's button sends a command over UART that toggles the receiver's onboard LED. The receiver's button is intentionally inert while in RX mode.
-3. **3-Second Hold (Role Handover):** Holding the active transmitter's button for 3 seconds relinquishes control. It converts itself into a receiver and instructs the other node to take over as the transmitter.
+3. **3-Second Hold (Role Handover):** Holding the active transmitter's button for 3 seconds hands over the control of transmitting to the other board. It converts itself into a receiver and instructs the other node to take over as the transmitter.
 4. **Role State Indicators:**
    * **Becoming TX:** The board blinks its onboard LED **twice**, then holds it **solid ON** to signal it is in control.
    * **Becoming RX:** The board immediately turns its onboard LED **OFF**.
@@ -38,7 +38,7 @@ At any given point, **exactly one board is the Transmitter (TX)** and the **othe
 
 ## Hardware Setup & Connections
 
-I used a basic 3-wire connection between the two development boards:
+A basic 3-wire connection between the two development boards is used:
 
 | STM32 Nucleo-F446RE | Arduino Nano | Description |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ $$\text{UBRR0} = \frac{16,000,000}{16 \times 9600} - 1 = 103 \text{ (0x067)}$$
 
 * **STM32 Side:** Written in standard C against CMSIS register definitions. Can be compiled directly in STM32CubeIDE or via an `arm-none-eabi-gcc` toolchain without HAL middleware.
 * **Arduino Side:** Written as a `.ino` sketch for quick flashing through the IDE, but bypassing standard core functions. Pins and serial registers are manipulated directly (`UCSR0A-C`, `UBRR0`, `UDR0`, `PORTB`, `DDRB`, `PIND`). 
-* **Important:** Do **not** add `Serial.begin()` anywhere in the Nano code—it will overwrite the manual configuration set in `uartInit()`. The sketch uses native `millis()` / `delay()` calls for timing, which is fine since Timer0 is already running under the hood.
+* **Important:** Do **not** add `Serial.begin()` anywhere in the Nano code—it will overwrite the manual configuration set in `uartInit()`. The sketch uses native `millis()` / `delay()` calls for timing, which is acceptable since Timer0 is already running under the hood.
 
 ---
 
