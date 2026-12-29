@@ -82,32 +82,43 @@ int main(void)
   MX_CAN1_Init();
   /* USER CODE BEGIN 2 */
 
-  HAL_CAN_Start(&hcan1);
-  HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
+  /* 1. Fill in the message first */
+    TxHeader.DLC = 1;
+    TxHeader.IDE = CAN_ID_STD;
+    TxHeader.RTR = CAN_RTR_DATA;
+    TxHeader.StdId = 0x103;
+    TxHeader.TransmitGlobalTime = DISABLE;
+    TxData[0] = 0xF3;
 
-  TxHeader.DLC = 1;
-  TxHeader.IDE = CAN_ID_STD;
-  TxHeader.RTR = CAN_RTR_DATA;
-  TxHeader.StdId = 0x103;
-  TxHeader.TransmitGlobalTime = DISABLE;
-  TxData[0] = 0xF3;
+    /* 2. Then start CAN and send it, once */
+    if (HAL_CAN_Start(&hcan1) != HAL_OK) Error_Handler();
+    if (HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING) != HAL_OK) Error_Handler();
+    if (HAL_CAN_AddTxMessage(&hcan1, &TxHeader, TxData, &TxMailBox) != HAL_OK) Error_Handler();
 
-  HAL_CAN_AddTxMessage(&hcan1, &TxHeader, TxData, &TxMailBox);
+  // HAL_CAN_AddTxMessage(&hcan1, &TxHeader, TxData, &TxMailBox);
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 
-  while (1)
-  {
-    if (count == 1 && RxData[0] == 0xF3)
-    {
-      HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
-      HAL_Delay(500);
-    }
-  }
+	HAL_Delay(100);
 
+	char msg[100];
+	int len = snprintf(msg, sizeof msg, "count=%d id=0x%lX data=0x%02X\r\n",
+					   count, (unsigned long)RxHeader.StdId, RxData[0]);
+	HAL_UART_Transmit(&huart2, (uint8_t*)msg, len, 100);
+
+	/* USER CODE END 2 */
+
+	while (1)
+	{
+	  if (count == 1 && RxData[0] == 0xF3)
+	  {
+		HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
+		HAL_Delay(500);
+	  }
+	}
   /* USER CODE END WHILE */
 
   /* USER CODE BEGIN 3 */
